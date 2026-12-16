@@ -16,6 +16,8 @@ export type EntryMetadata = {
   /** Projects only: one-line summary and cover image for the project cards */
   summary?: string;
   image?: string;
+  /** Projects only: where the project card links to, when it isn't the write-up (e.g. a live demo) */
+  href?: string;
 };
 
 export type Entry = {

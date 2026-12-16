@@ -9,7 +9,7 @@ export default function ProjectGrid({ projects }: { projects: Entry[] }) {
       {projects.map(({ slug, metadata }) => (
         <li key={slug}>
           <Link
-            href={`/projects/${slug}`}
+            href={metadata.href ?? `/projects/${slug}`}
             className="group flex h-full flex-col overflow-hidden rounded-lg border border-white/10 bg-white/5 transition-colors hover:border-green-600/60 hover:bg-white/10"
           >
             {metadata.image && (
