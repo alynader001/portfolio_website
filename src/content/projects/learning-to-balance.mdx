@@ -1,0 +1,40 @@
+export const metadata = {
+  title: "Learning to Balance",
+  date: "2026-12-15",
+  tags: ["Reinforcement Learning", "Controls", "C", "WebAssembly"],
+  order: 8,
+  metaTitle: "Learning to Balance",
+  summary: "A two-wheeled balancing robot that learns to stand up with PPO, trained live in the browser and raced against LQR and PID.",
+  image: "/images/projects/learning-to-balance/cover.png",
+};
+
+<TextBlock>
+
+**[Try it live](/learning-to-balance)**
+
+<Image src="/images/projects/learning-to-balance/cover.png" alt="PPO learning curve next to a learned policy and a PID controller balancing" width={1600} height={900} />
+
+## What it is
+
+A simulated version of my [self-balancing robot](/projects/self-balancing-robot) that teaches itself to balance with reinforcement learning, live in your browser. It starts with a random neural network and falls over immediately. After 20 to 30 PPO iterations, about 50,000 simulated steps, it stays up for the full 10-second episode and recovers from shoves.
+
+You can shove both robots at once and compare the learned policy with an LQR controller or the cascaded PID that most hobby balancing robots, including mine, use.
+
+## How it learns
+
+- **Algorithm:** Proximal Policy Optimization with a Gaussian policy, GAE advantages (γ = 0.99, λ = 0.95), 8 epochs of clipped updates per 2,048-step batch, and Adam with gradient clipping
+- **Networks:** actor and critic, each 4 → 32 → 32 → 1 with tanh, with backpropagation written by hand
+- **Reward:** +1 per step upright, small penalties for lean, drift and motor effort, and −1 for falling
+- **Robustness:** random shoves during training, so the policy learns to recover instead of only holding still
+
+## The baselines
+
+The LQR gains come from solving the discrete-time Riccati equation on a numerical linearization of the same simulator. The PID is a cascade: an outer PD loop on position sets the lean angle and an inner PID loop on angle drives the wheels.
+
+## Running it in the browser
+
+Everything (the physics, both networks, the optimizer and the controllers) is under 700 lines of freestanding C with no libc, compiled with clang to a 25 KB WebAssembly module. The page gives the trainer about 10 ms of every animation frame, so the robots keep running in real time while the policy improves. The same C file builds natively to check that training works across random seeds and to produce the pretrained policy behind the Skip ahead button.
+
+[Source](https://github.com/alynader001/portfolio_website/blob/main/rl-balance/rl.c)
+
+</TextBlock>
